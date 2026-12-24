@@ -32,6 +32,10 @@ tas, kas vajadzīgs lapas darbam.
 - Fontiem dubultdeklarācija `font-size:Xvmin; font-size:min(Xvmin,Ypx)` —
   vecais iPad Safari `min()` neprot un paliek pie vmin. Viss JS ir ES5
   (vecie Safari uz sienas planšetēm).
+- Grafika asu burti (`axFH`): planšetē un datorā tikpat lieli kā lēto logu rindas
+  `.nextrow` (ainavā 4.3vmin/38px, portretā 3.4vmin/30px), bez bolda — Ansis
+  2026-12-24, lai salasa no attāluma; mainot vienu, mainīt abus. Telefons 4.2vmin.
+  Ja cipari neietilpst, paraksti retinās paši (stundas ik 4, cenas ik 10 c).
 - Decimāldaļas kāpne: <1 c → 95 % (`.zem-viena`), 1–10 c → 75 %
   (`.viencipara`), ≥10 c → 55 %.
 - Krāsas (kopš 2026-11-03, variants “B”): 8 varavīksnes soļi pēc FIKSĒTĀM

@@ -900,12 +900,13 @@ function renderChart(night){
   // vmin izrēķināts augstāk pie H
   var MONO = "px Menlo, 'Courier New', monospace";
   // vienots asu parakstu fonts un krāsa (2026-08-05: bija divi izmēri un bāls tonis;
-  // 2.6 vmin — 3.2 izrādījās par lielu, kad abas asis vienā izmērā);
+  // planšetē kopš 2026-12-24 tikpat liels kā lēto logu rindas .nextrow CSS —
+  // Ansis no attāluma nevarēja salasīt; bez bolda);
   // portretā (telefons rokā, vecāki cilvēki) — lielāks minimums un mērogs
   // arī asu fontam absolūtie griesti (kā CSS min() — datora logā vmin izaug)
-  var axMax = portrait ? (telefons ? 30 : 22) : 21;
+  var axMax = portrait ? 30 : 38;
   var axFH = Math.max(portrait && telefons ? 15 : 13,
-                      Math.min(axMax, Math.round(vmin * (portrait ? (telefons ? 4.2 : 2.8) : 2.6))));
+                      Math.min(axMax, Math.round(vmin * (portrait ? (telefons ? 4.2 : 3.4) : 4.3))));
   var padL = Math.round(axFH * 2.4),
       padB = axFH + Math.round(vmin * 1.5),
       padT = axFH + Math.round(vmin * 1.5) + 8; // +rinda mērvienībai virs Y cipariem
@@ -942,13 +943,16 @@ function renderChart(night){
   // 0 neparaksta (2026-08-05) — pirmais cipars ir pirmais solis (5 vai 2)
   ctx.font = axFH + MONO;
   ctx.fillStyle = ui.ink; ctx.textAlign = "right";
+  // ja līnijas ir tuvāk par burtu augstumu, ciparu liek tikai katrai n-tajai
+  var yEvery = step;
+  while (!telefons && yFor(0) - yFor(yEvery) < axFH * 1.15 && yEvery < maxV) yEvery += step;
   for (var g = Math.ceil(minV / step) * step; g <= maxV; g += step) {
     var yv = yFor(g);
     if (g !== 0) {
       ctx.strokeStyle = ui.grid; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, yv); ctx.lineTo(W - 6, yv); ctx.stroke();
       ctx.fillStyle = ui.ink;
-      ctx.fillText(g % 1 ? fmtPrice(g) : String(g), padL - Math.round(axFH * 0.5), yv + Math.round(axFH * 0.35));
+      if (g % yEvery === 0) ctx.fillText(g % 1 ? fmtPrice(g) : String(g), padL - Math.round(axFH * 0.5), yv + Math.round(axFH * 0.35));
     }
   }
   // mērvienība savā rindā virs augšējā cipara, tajā pašā balsī;
@@ -1022,6 +1026,9 @@ function renderChart(night){
   var spanH = (t1v - t0v) / 3600000;
   var labelEvery = spanH <= 10 ? 1 : (spanH <= 20 ? 2 : 4);
   if (!portrait && !chartView) labelEvery = 2;
+  // lielajiem burtiem: retina, līdz starp stundām paliek vismaz pusburta atstarpe
+  while (!telefons && labelEvery < 12 && labelEvery / spanH * plotW < axFH * 1.7)
+    labelEvery = labelEvery === 4 ? 6 : labelEvery * 2;
   var d = new Date(t0v);
   d.setMinutes(0, 0, 0);
   while (d.getTime() <= t1v) {
